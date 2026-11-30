@@ -2,11 +2,11 @@
 /* Loaded only inside the authenticated developer workspace. */
 /* Streamlit keeps old elements dimmed while a new page is still rendering.
    Hide them so a previous page cannot appear beneath the selected page. */
-.stApp:has(.crm-nav) [data-testid="stMain"] [data-stale="true"] {
+.stApp:has(.st-key-crm_nav_actions) [data-testid="stMain"] [data-stale="true"] {
   display: none !important;
 }
 
-.stApp:has(.crm-nav) {
+.stApp:has(.st-key-crm_nav_actions) {
   --crm-ink: #16253e;
   --crm-muted: #526781;
   --crm-border: #dce5f2;
@@ -16,7 +16,7 @@
   background: var(--crm-page);
 }
 @media (prefers-color-scheme: dark) {
-  .stApp:has(.crm-nav) {
+  .stApp:has(.st-key-crm_nav_actions) {
     --crm-ink: #eaf1ff;
     --crm-muted: #b1c0d8;
     --crm-border: #364963;
@@ -25,33 +25,33 @@
     --crm-accent: #a8c7ff;
   }
 }
-.stApp[data-theme="light"]:has(.crm-nav) {
+.stApp[data-theme="light"]:has(.st-key-crm_nav_actions) {
   --crm-ink: #16253e; --crm-muted: #526781; --crm-border: #dce5f2;
   --crm-surface: #fff; --crm-page: #f0f4fa; --crm-accent: #214fa8;
 }
-.stApp[data-theme="dark"]:has(.crm-nav) {
+.stApp[data-theme="dark"]:has(.st-key-crm_nav_actions) {
   --crm-ink: #eaf1ff; --crm-muted: #b1c0d8; --crm-border: #364963;
   --crm-surface: #182536; --crm-page: #111b2a; --crm-accent: #a8c7ff;
 }
-.stApp:has(.crm-nav) [data-testid="stMainBlockContainer"] {
+.stApp:has(.st-key-crm_nav_actions) [data-testid="stMainBlockContainer"] {
   padding-top: clamp(3.4rem, 7vh, 5rem);
   padding-inline: clamp(1rem, 4vw, 4rem);
 }
-.stApp:has(.crm-nav) [data-testid="stAppViewContainer"],
-.stApp:has(.crm-nav) [data-testid="stMain"] {
+.stApp:has(.st-key-crm_nav_actions) [data-testid="stAppViewContainer"],
+.stApp:has(.st-key-crm_nav_actions) [data-testid="stMain"] {
   background: radial-gradient(circle at 92% 2%, color-mix(in srgb, var(--crm-accent) 5%, transparent), transparent 40%), var(--crm-page);
 }
-[data-testid="stSidebar"]:has(.crm-nav) {
+[data-testid="stSidebar"]:has(.st-key-crm_nav_actions) {
   background: linear-gradient(165deg, #10203d 0%, #182c50 63%, #113749 100%);
   border-inline-end: 1px solid #35516f;
 }
-[data-testid="stSidebar"]:has(.crm-nav) [data-testid="stSidebarContent"] {
+[data-testid="stSidebar"]:has(.st-key-crm_nav_actions) [data-testid="stSidebarContent"] {
   padding-inline: 1rem;
 }
-[data-testid="stSidebar"]:has(.crm-nav) [data-testid="stSidebarUserContent"] {
+[data-testid="stSidebar"]:has(.st-key-crm_nav_actions) [data-testid="stSidebarUserContent"] {
   padding: 1rem 0 .75rem;
 }
-[data-testid="stSidebar"]:has(.crm-nav) [data-testid="stSidebarCollapseButton"] button {
+[data-testid="stSidebar"]:has(.st-key-crm_nav_actions) [data-testid="stSidebarCollapseButton"] button {
   color: #dce7fc;
 }
 .crm-brand {
@@ -218,19 +218,19 @@
   margin-top: .6rem;
 }
 .crm-section-heading h2 { color: var(--crm-ink); margin: 0; padding: 0; font-size: 1.28rem; letter-spacing: -.018em; }
-.crm-hero, .crm-section-heading, .stApp:has(.crm-nav) span[id] { scroll-margin-top: 4rem; }
-.stApp:has(.crm-nav) [data-testid="stMain"] :is(
+.crm-hero, .crm-section-heading, .stApp:has(.st-key-crm_nav_actions) span[id] { scroll-margin-top: 4rem; }
+.stApp:has(.st-key-crm_nav_actions) [data-testid="stMain"] :is(
   [data-testid="stExpander"] details, [data-testid="stDataFrame"], [data-testid="stMetric"]
 ) {
   background: var(--crm-surface);
   border: 1px solid var(--crm-border);
   border-radius: .8rem;
 }
-.stApp:has(.crm-nav) [data-testid="stMain"] [data-testid="stMetric"] { padding: .75rem .9rem; }
-.stApp:has(.crm-nav) [data-testid="stExpander"] summary:hover {
+.stApp:has(.st-key-crm_nav_actions) [data-testid="stMain"] [data-testid="stMetric"] { padding: .75rem .9rem; }
+.stApp:has(.st-key-crm_nav_actions) [data-testid="stExpander"] summary:hover {
   background: color-mix(in srgb, var(--crm-accent) 8%, var(--crm-surface));
 }
-.stApp:has(.crm-nav) [data-testid="stExpander"] summary { border-radius: .8rem; }
+.stApp:has(.st-key-crm_nav_actions) [data-testid="stExpander"] summary { border-radius: .8rem; }
 .st-key-crm_workspace_actions, .st-key-crm_lead_sheet_header, .st-key-crm_profile_header {
   background: var(--crm-surface);
   border: 1px solid var(--crm-border);
@@ -385,23 +385,23 @@
 }
 
 /* Overview inspired by the supplied Sharngon console reference. */
-.stApp:has(.crm-nav) {
+.stApp:has(.st-key-crm_nav_actions) {
   --crm-ink: #0b1a31;
   --crm-muted: #53657a;
   --crm-border: #d5e4ed;
   --crm-page: #f3f9fc;
   --crm-accent: #087e85;
 }
-.stApp:has(.crm-nav) [data-testid="stAppViewContainer"],
-.stApp:has(.crm-nav) [data-testid="stMain"] {
+.stApp:has(.st-key-crm_nav_actions) [data-testid="stAppViewContainer"],
+.stApp:has(.st-key-crm_nav_actions) [data-testid="stMain"] {
   background: radial-gradient(circle at 85% 0%, #dff5f8 0, transparent 36%), #f3f9fc;
 }
-.stApp:has(.crm-nav) [data-testid="stMainBlockContainer"] {
+.stApp:has(.st-key-crm_nav_actions) [data-testid="stMainBlockContainer"] {
   padding-top: 1.45rem;
   padding-inline: clamp(1rem, 2vw, 2rem);
   max-width: 1600px;
 }
-[data-testid="stSidebar"]:has(.crm-nav) {
+[data-testid="stSidebar"]:has(.st-key-crm_nav_actions) {
   background: linear-gradient(164deg, #003a48 0%, #003244 56%, #075e65 100%);
   border-color: #0a6572;
 }

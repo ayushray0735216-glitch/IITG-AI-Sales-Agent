@@ -22,4 +22,5 @@ def render_brand_header(surface: str):
             elif surface == "login":
                 st.caption("Developer console · Private CRM")
             else:
-                st.caption("Sales workspace · Leads, conversations, and analytics")
+                st.caption("AI Sales Agent for Program Outreach & Lead Management")
+

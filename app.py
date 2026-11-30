@@ -105,7 +105,7 @@ from crm_mailbox_ui import (
 )
 import crm_workspace
 # Refresh the workspace presentation in an already running Streamlit process.
-if getattr(crm_workspace, "BRAND_VERSION", None) != "2026-11-16-prospect-search-v1":
+if getattr(crm_workspace, "BRAND_VERSION", None) != "2026-11-30-dashboard-v1":
     crm_workspace = importlib.reload(crm_workspace)
 from crm_workspace import (
     PAGES, lead_link_key, open_workspace_page, render_global_search, render_work_queue,
@@ -113,6 +113,9 @@ from crm_workspace import (
     render_workspace_header,
     render_workspace_metrics,
     render_workspace_sidebar,
+    render_pipeline,
+    render_activity_trend,
+    render_recent_activities,
 )
 from lead_prioritization import build_prioritize_today_queue
 from crm_overview import build_crm_overview
@@ -6661,6 +6664,8 @@ elif not developer_mode:
 if developer_mode and st.session_state.get("developer_authenticated", False):
 
     current_autopilot = dashboard_autopilot_policy() if workspace_page in {"overview", "leads", "follow-ups"} else None
+    if workspace_page == "overview":
+        render_workspace_header()
     with st.container(key="crm_global_bar"):
         try:
             search_leads = pd.read_csv(crm_path("leads.csv"), dtype=crm_storage.LEAD_PHONE_DTYPES)
@@ -6669,14 +6674,20 @@ if developer_mode and st.session_state.get("developer_authenticated", False):
         render_global_search(search_leads.to_dict("records"))
 
     if workspace_page == "overview":
-        render_workspace_header()
-        if st.button("Find prospects", icon=":material/person_search:", key="overview_find_prospects"):
-            open_workspace_page("prospects")
-        with st.expander("Customer chat links"):
-            chat_base = os.getenv("CHAT_PUBLIC_BASE_URL", "http://localhost:8501")
-            st.caption("Share this link with visitors who are not on the prospect list. They verify their email before chatting.")
-            st.code(chat_base.rstrip("/") + "/?chat=public", language=None)
-            st.caption("Create a prospect's private link from their lead profile.")
+        with st.container(key="crm_overview_quick_actions"):
+            prospect_action, chat_action, calls_action = st.columns(3)
+            with prospect_action:
+                if st.button("Find prospects", icon=":material/person_search:", key="overview_find_prospects", width="stretch"):
+                    open_workspace_page("prospects")
+            with chat_action:
+                with st.popover("Customer chat links", icon=":material/forum:", use_container_width=True):
+                    chat_base = os.getenv("CHAT_PUBLIC_BASE_URL", "http://localhost:8501")
+                    st.caption("Share this public link with visitors. They verify their email before chatting.")
+                    st.code(chat_base.rstrip("/") + "/?chat=public", language=None)
+                    st.caption("Create private prospect links from lead profiles.")
+            with calls_action:
+                if st.button("Scheduled calls", icon=":material/calendar_month:", key="overview_calls", width="stretch"):
+                    open_workspace_page("calls")
 
     from scout_import import parse_lead_workbook
 
@@ -7047,7 +7058,16 @@ if developer_mode and st.session_state.get("developer_authenticated", False):
             len(dashboard_leads), workspace_overview["counts"],
             len(dashboard_conversations), len(dashboard_activity),
         )
-        render_today_work(dashboard_leads, workspace_overview)
+        queue_column, pipeline_column = st.columns([1.45, 1], gap="medium")
+        with queue_column:
+            render_today_work(dashboard_leads, workspace_overview)
+        with pipeline_column:
+            render_pipeline(dashboard_leads)
+        trend_column, recent_column = st.columns([1.45, 1], gap="medium")
+        with trend_column:
+            render_activity_trend(dashboard_activity, dashboard_conversations)
+        with recent_column:
+            render_recent_activities(dashboard_activity)
 
     if workspace_page == "chat":
         render_section_header("customer-chat-history", "Customer chat history", "forum", "violet")
@@ -11633,4 +11653,5 @@ if workspace_page in {"leads", "follow-ups"}:
 
         st.session_state["show_dashboard"] = False
         st.rerun()
+
 

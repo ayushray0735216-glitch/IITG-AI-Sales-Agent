@@ -108,7 +108,7 @@ def create_prospect_link(lead, base_url):
     token = secrets.token_urlsafe(32)
     _put("invite:" + _digest(token), "invite", email, identity, _now() + timedelta(days=INVITE_DAYS))
     separator = "&" if "?" in base_url else "?"
-    return base_url.rstrip("/") + "/" + separator + urlencode({"chat": "prospect", "invite": token})
+    return base_url.rstrip("/") + "/" + separator + urlencode({"chat": "prospect", "invite": token, "embed": "true"})
 
 
 def prospect_invitation(token):

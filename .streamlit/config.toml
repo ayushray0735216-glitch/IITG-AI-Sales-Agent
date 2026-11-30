@@ -1,3 +1,8 @@
+[global]
+# Work around Streamlit's Cached ForwardMsg MISS during interactive reruns.
+# Remove when the upstream message-cache bug is fixed.
+minCachedMessageSize = 1e12
+
 [theme]
 font = "sans-serif"
 headingFont = "sans-serif"
@@ -53,3 +58,4 @@ secondaryBackgroundColor = "#202E3D"
 textColor = "#F3F6FB"
 borderColor = "#465568"
 primaryColor = "#245DA4"
+

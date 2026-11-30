@@ -6,12 +6,13 @@ from html import escape
 from pathlib import Path
 from urllib.parse import parse_qsl, urlencode
 
+import pandas as pd
 import streamlit as st
 
 from crm_storage import lead_cell, _lead_key
-from sharngon_brand import render_brand_header
+from sharngon_brand import LOGO, render_brand_header
 
-BRAND_VERSION = "2026-11-16-prospect-search-v1"
+BRAND_VERSION = "2026-11-30-dashboard-v1"
 
 
 NAVIGATION = (
@@ -92,23 +93,27 @@ def render_global_search(leads):
 
 
 def render_work_queue(groups):
-    st.subheader("Today’s work queue", anchor=False)
-    for title, items, empty, browse_url in groups:
-        with st.expander(f"{title} · {len(items)}", expanded=bool(items)):
-            if not items:
-                st.caption(empty)
-            page = st.selectbox(f"{title} page", range(1, (len(items) + 7) // 8 + 1),
-                                key=f"queue_page_{title}") if len(items) > 8 else 1
-            for index, (label, detail, url) in enumerate(items[(page - 1) * 8:page * 8]):
-                with st.container(border=True, horizontal=True, vertical_alignment="center"):
+    with st.container(border=True, key="crm_work_queue"):
+        st.markdown("#### Today's work queue")
+        shown = 0
+        for title, items, _empty, browse_url in groups:
+            for index, (label, detail, url) in enumerate(items[:3]):
+                if shown == 6:
+                    break
+                with st.container(key=f"crm_queue_row_{shown}", horizontal=True, vertical_alignment="center"):
+                    st.badge(title, color="orange" if title == "Send issues" else "blue")
                     with st.container():
-                        st.text(label)
+                        st.markdown(f"**{escape(label)}**")
                         st.caption(detail)
-                    if st.button("Open", key=f"queue_{title}_{page}_{index}_{url}", icon=":material/arrow_forward:"):
+                    if st.button("Open", key=f"queue_{title}_{index}_{url}"):
                         go_to_url(url)
-            if browse_url and items:
-                if st.button(f"View all {title.lower()}", key=f"queue_browse_{title}"):
-                    go_to_url(browse_url)
+                shown += 1
+            if shown == 6:
+                break
+        if not shown:
+            st.info("You're all caught up. New messages, follow-ups and calls will appear here.")
+        if st.button("View all leads", key="crm_queue_view_all", icon=":material/arrow_forward:"):
+            open_workspace_page("leads")
 
 
 def _icon(name):
@@ -118,11 +123,9 @@ def _icon(name):
 def render_workspace_sidebar(active_page):
     st.html(Path(__file__).with_suffix(".css"))
     with st.sidebar, st.container(key="crm_nav_actions"):
-        st.html(
-            '<div class="crm-brand crm-nav">'
-            f'<div class="crm-brand-mark">{_icon("support_agent")}</div>'
-            '<div><strong>Sharngon</strong><small>Developer console</small></div></div>'
-        )
+        with st.container(key="crm_sidebar_brand", horizontal=True, vertical_alignment="center"):
+            st.image(str(LOGO), width=54)
+            st.html('<div class="crm-brand-title"><strong>Sharngon</strong><small>Developer Console</small></div>')
         for title, links in NAVIGATION:
             st.html(f'<div class="crm-nav-group"><p>{escape(title)}</p></div>')
             for page, label, icon in links:
@@ -132,7 +135,9 @@ def render_workspace_sidebar(active_page):
 
 
 def render_workspace_header():
+    st.html('<div class="crm-page-heading"><span class="crm-symbol">home</span><div><h2>Overview</h2><p>Sales workspace · Leads, conversations, and analytics</p></div></div>')
     render_brand_header("overview")
+    st.html('<div class="crm-brand-attribution">IIT Guwahati<br>Centre for Educational Technology</div>')
 
 
 def render_workspace_metrics(total, overview, conversations, activity):
@@ -152,9 +157,68 @@ def render_workspace_metrics(total, overview, conversations, activity):
                 go_to_url(url)
 
 
+def render_pipeline(leads):
+    with st.container(border=True, key="crm_pipeline_card"):
+        st.markdown("#### Lead pipeline")
+        if leads.empty:
+            st.caption("Lead stages will appear when leads are added.")
+            return
+        statuses = leads.get("Status", pd.Series("", index=leads.index)).fillna("").astype(str).str.strip()
+        statuses = statuses.replace("", "Not recorded")
+        counts = statuses.value_counts().head(5)
+        largest = max(int(counts.iloc[0]), 1)
+        for index, (label, count) in enumerate(counts.items()):
+            width = max(12, round(int(count) / largest * 100))
+            st.html(
+                '<div class="crm-pipeline-row">'
+                f'<span>{escape(label)}</span><div class="crm-pipeline-track"><i style="width:{width}%"></i></div>'
+                f'<strong>{int(count):,}</strong></div>'
+            )
+        if st.button("View lead report", key="crm_pipeline_report", icon=":material/arrow_forward:"):
+            open_workspace_page("reports")
+
+
+def render_activity_trend(activity, conversations):
+    with st.container(border=True, key="crm_activity_trend_card"):
+        st.markdown("#### Lead activity trend")
+        days = pd.date_range(end=pd.Timestamp.now().normalize(), periods=7)
+        trend = pd.DataFrame(index=days)
+        for label, frame in (("Sales activities", activity), ("Conversations", conversations)):
+            if frame.empty or "timestamp" not in frame:
+                trend[label] = 0
+                continue
+            dates = pd.to_datetime(frame["timestamp"], errors="coerce", utc=True).dt.tz_convert(None).dt.normalize()
+            trend[label] = dates.value_counts().reindex(days, fill_value=0).astype(int)
+        st.line_chart(trend, height=230, x_label="Last 7 days", y_label="Records")
+        st.caption("Recorded CRM activity and chat messages in the last seven days.")
+
+
+def render_recent_activities(activity):
+    with st.container(border=True, key="crm_recent_activity_card"):
+        st.markdown("#### Recent activities")
+        if activity.empty:
+            st.caption("Recorded sales actions will appear here.")
+            return
+        rows = activity.copy()
+        if "timestamp" in rows:
+            rows = rows.sort_values("timestamp", ascending=False)
+        for _, row in rows.head(5).iterrows():
+            action = str(row.get("action", "") or "Sales activity").strip()
+            lead = str(row.get("lead", "") or "Lead").strip()
+            when = str(row.get("timestamp", "") or "").strip()
+            st.html(
+                '<div class="crm-recent-row"><span class="crm-symbol">check_circle</span><div>'
+                f'<strong>{escape(action)}</strong><small>{escape(lead)}</small></div>'
+                f'<time>{escape(when[:16])}</time></div>'
+            )
+        if st.button("View all activity", key="crm_recent_view_all", icon=":material/arrow_forward:"):
+            open_workspace_page("reports")
+
+
 def render_section_header(anchor, title, icon, tone="blue"):
     st.html(
         f'<div id="{anchor}" class="crm-section-heading crm-{tone}">'
         f'<span class="crm-section-icon">{_icon(icon)}</span><h2>{escape(title)}</h2></div>'
     )
+
 

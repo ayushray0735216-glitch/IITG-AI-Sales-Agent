@@ -6683,7 +6683,7 @@ if developer_mode and st.session_state.get("developer_authenticated", False):
                 with st.popover("Customer chat links", icon=":material/forum:", use_container_width=True):
                     chat_base = os.getenv("CHAT_PUBLIC_BASE_URL", "http://localhost:8501")
                     st.caption("Share this public link with visitors. They verify their email before chatting.")
-                    st.code(chat_base.rstrip("/") + "/?chat=public", language=None)
+                    st.code(chat_base.rstrip("/") + "/?chat=public&embed=true", language=None)
                     st.caption("Create private prospect links from lead profiles.")
             with calls_action:
                 if st.button("Scheduled calls", icon=":material/calendar_month:", key="overview_calls", width="stretch"):

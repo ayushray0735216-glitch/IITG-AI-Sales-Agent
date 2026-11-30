@@ -397,7 +397,8 @@
   background: radial-gradient(circle at 85% 0%, #dff5f8 0, transparent 36%), #f3f9fc;
 }
 .stApp:has(.st-key-crm_nav_actions) [data-testid="stMainBlockContainer"] {
-  padding-top: 1.45rem;
+  /* Keep the first heading below Streamlit Cloud's fixed toolbar. */
+  padding-top: 5.5rem;
   padding-inline: clamp(1rem, 2vw, 2rem);
   max-width: 1600px;
 }
